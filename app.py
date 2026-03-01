@@ -1,5 +1,5 @@
 import os, time, json, uuid, mimetypes
-from flask import Flask, request, send_from_directory, jsonify
+from flask import Flask, request, send_from_directory, jsonify, make_response, redirect
 from werkzeug.utils import secure_filename
 
 from config import STORAGE_DIR, META_FILE, FILE_LIFETIME, ALLOWED_EXTS
@@ -34,14 +34,43 @@ def get_usage(key_name, meta):
     return total_size
 
 
+@app.route('/setkey', methods=['GET'])
+def set_key_page():
+    return send_from_directory(".", "setkey.html")
+
+
+@app.route('/setkey', methods=['POST'])
+def set_key():
+    api_key = request.form.get('api_key', '')
+    resp = make_response(redirect("/upload"))
+    resp.set_cookie('api_key', api_key, max_age=60*60*24*30)
+    return resp
+
+
+@app.route('/upload', methods=['GET'])
+def upload_page():
+    api_key = request.cookies.get('api_key', '')
+    if api_key:
+        return send_from_directory(".", "upload.html")
+    else:
+        return redirect("/setkey")
+
+
 @app.route('/upload', methods=['POST'])
 def upload():
     api_keys = load_api()
     request_key = request.headers.get('X-API-KEY')
+    if not request_key:
+        request_key = request.cookies.get('api_key')
+        unauthorized_res = make_response(redirect("/setkey"))
+        unauthorized_res.set_cookie('api_key', '')
+    else:
+        unauthorized_res = "Unauthorized", 401
+
     key = api_keys.get(request_key, None)
     if not key : 
         print("[Unauthorized]")
-        return "Unauthorized", 401
+        return unauthorized_res
     print(f'key: {key["name"]}')
     
     file = request.files.get('file')

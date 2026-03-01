@@ -1,0 +1,16 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Upload file</title>
+</head>
+<body>
+  <h1>Upload file</h1>
+    <form method="post" action="/upload" enctype="multipart/form-data">
+        <input type="file" name="file" required>
+        <button type="submit">Upload</button>
+    </form>
+    <form method="post" action="/setkey">
+        <button type="submit">Forget the key</button>
+    </form>
+</body>
+</html>
