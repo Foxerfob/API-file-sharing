@@ -1,0 +1,13 @@
+services:
+  flask-app:
+    build: .
+    container_name: API-file-sharing
+    ports:
+      - "5000:5000"
+    volumes:
+      - .:/app
+    environment:
+      - STORAGE_DIR=/app/storage
+      - FILE_LIFETIME=86400
+      - API_FILE=/app/storage/api_keys.json
+    restart: unless-stopped
